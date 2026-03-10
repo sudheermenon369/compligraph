@@ -1,0 +1,742 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:<http://purl.org/dc/terms/> .
+@prefix rbi:    <https://ontology.rbi.org.in/agency-commission#> .
+
+# ============================================================
+# ONTOLOGY METADATA
+# ============================================================
+
+<https://ontology.rbi.org.in/agency-commission>
+    a owl:Ontology ;
+    dcterms:title "RBI Agency Commission Ontology" ;
+    dcterms:description "OWL ontology derived from RBI Master Circular on Conduct of Government Business by Agency Banks - Payment of Agency Commission (RBI/2024-25/07)" ;
+    dcterms:creator "Reserve Bank of India" ;
+    dcterms:date "2024-04-01"^^xsd:date ;
+    dcterms:source <https://mastercirculars.rbi.org.in> ;
+    owl:versionInfo "2024-25" .
+
+
+# ============================================================
+# CLASS DEFINITIONS — REGULATORY ENTITIES
+# ============================================================
+
+rbi:RegulatoryDocument
+    a owl:Class ;
+    rdfs:label "Regulatory Document" ;
+    rdfs:comment "Any official document issued by a regulatory authority." .
+
+rbi:MasterCircular
+    a owl:Class ;
+    rdfs:subClassOf rbi:RegulatoryDocument ;
+    rdfs:label "Master Circular" ;
+    rdfs:comment "A consolidated circular issued by RBI annually that supersedes previous circulars on the same subject." .
+
+rbi:Circular
+    a owl:Class ;
+    rdfs:subClassOf rbi:RegulatoryDocument ;
+    rdfs:label "Circular" ;
+    rdfs:comment "An individual circular issued by RBI on a specific subject. Multiple circulars are consolidated into a Master Circular." .
+
+rbi:Act
+    a owl:Class ;
+    rdfs:subClassOf rbi:RegulatoryDocument ;
+    rdfs:label "Act" ;
+    rdfs:comment "A legislative Act that provides the legal basis for regulatory actions. E.g. RBI Act, 1934." .
+
+rbi:Section
+    a owl:Class ;
+    rdfs:label "Section" ;
+    rdfs:comment "A specific section of an Act. E.g. Section 45 of the RBI Act, 1934." .
+
+rbi:Annex
+    a owl:Class ;
+    rdfs:label "Annex" ;
+    rdfs:comment "An appendix or annexure attached to a Master Circular containing formats, lists, or certificates." .
+
+
+# ============================================================
+# CLASS DEFINITIONS — INSTITUTIONAL ENTITIES
+# ============================================================
+
+rbi:Institution
+    a owl:Class ;
+    rdfs:label "Institution" ;
+    rdfs:comment "Any institution or body involved in government banking business." .
+
+rbi:RegulatoryAuthority
+    a owl:Class ;
+    rdfs:subClassOf rbi:Institution ;
+    rdfs:label "Regulatory Authority" ;
+    rdfs:comment "The Reserve Bank of India as the overseeing regulatory authority." .
+
+rbi:RBIOffice
+    a owl:Class ;
+    rdfs:subClassOf rbi:Institution ;
+    rdfs:label "RBI Office" ;
+    rdfs:comment "A specific office of RBI — Regional Office or Central Accounts Section (CAS) — responsible for settling agency commission claims." .
+
+rbi:AgencyBank
+    a owl:Class ;
+    rdfs:subClassOf rbi:Institution ;
+    rdfs:label "Agency Bank" ;
+    rdfs:comment "A bank appointed by RBI under Section 45 of the RBI Act, 1934 to conduct government banking business on behalf of Central or State Governments." .
+
+rbi:Government
+    a owl:Class ;
+    rdfs:subClassOf rbi:Institution ;
+    rdfs:label "Government" ;
+    rdfs:comment "Central or State Government on whose behalf agency banks conduct banking business." .
+
+rbi:Auditor
+    a owl:Class ;
+    rdfs:label "Auditor" ;
+    rdfs:comment "An auditor who certifies agency commission claims. Can be a Chartered Accountant, Cost Accountant, Concurrent Auditor or Statutory Auditor." .
+
+
+# ============================================================
+# CLASS DEFINITIONS — TRANSACTION ENTITIES
+# ============================================================
+
+rbi:Transaction
+    a owl:Class ;
+    rdfs:label "Transaction" ;
+    rdfs:comment "A government banking transaction handled by an agency bank." .
+
+rbi:TransactionType
+    a owl:Class ;
+    rdfs:label "Transaction Type" ;
+    rdfs:comment "The classification of a transaction: Receipt (Physical), Receipt (e-mode), Pension Payment, or Payment other than Pension." .
+
+rbi:Challan
+    a owl:Class ;
+    rdfs:label "Challan" ;
+    rdfs:comment "A payment instrument (physical or electronic) used to record a government transaction. A single challan constitutes a single transaction regardless of the number of heads of account credited." .
+
+rbi:Scheme
+    a owl:Class ;
+    rdfs:label "Scheme" ;
+    rdfs:comment "A government or RBI-administered scheme under which transactions may or may not be eligible for agency commission. E.g. GST, SSS, SDS, TIN 2.0, ICEGATE, Gold Monetisation Scheme." .
+
+rbi:PensionAccount
+    a owl:Class ;
+    rdfs:label "Pension Account" ;
+    rdfs:comment "A pensioner's bank account maintained with an agency bank for disbursement of Central or State Government pension." .
+
+
+# ============================================================
+# CLASS DEFINITIONS — COMMISSION ENTITIES
+# ============================================================
+
+rbi:AgencyCommission
+    a owl:Class ;
+    rdfs:label "Agency Commission" ;
+    rdfs:comment "The remuneration paid by RBI to agency banks for conducting eligible government banking transactions." .
+
+rbi:CommissionRate
+    a owl:Class ;
+    rdfs:label "Commission Rate" ;
+    rdfs:comment "The rate at which agency commission is payable for a specific transaction type, effective from a given date." .
+
+rbi:CommissionClaim
+    a owl:Class ;
+    rdfs:label "Commission Claim" ;
+    rdfs:comment "A quarterly claim submitted by an agency bank to RBI for payment of agency commission on eligible transactions." .
+
+rbi:EligibilityRule
+    a owl:Class ;
+    rdfs:label "Eligibility Rule" ;
+    rdfs:comment "A rule that determines whether a transaction or activity qualifies for agency commission." .
+
+rbi:PenalInterest
+    a owl:Class ;
+    rdfs:label "Penal Interest" ;
+    rdfs:comment "Interest charged on wrongly claimed agency commission, calculated at Bank Rate plus 2%." .
+
+rbi:CommissionSplit
+    a owl:Class ;
+    rdfs:label "Commission Split" ;
+    rdfs:comment "The 75:25 proportional sharing of agency commission between two banks when work is shared." .
+
+rbi:TaxComponent
+    a owl:Class ;
+    rdfs:label "Tax Component" ;
+    rdfs:comment "GST (CGST/SGST/IGST) applicable on agency commission at 18%." .
+
+
+# ============================================================
+# DATATYPE PROPERTIES — MasterCircular
+# ============================================================
+
+rbi:circularId
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:RegulatoryDocument ;
+    rdfs:range xsd:string ;
+    rdfs:label "Circular ID" ;
+    rdfs:comment "The unique identifier of the circular. E.g. RBI/2024-25/07." .
+
+rbi:circularRefNo
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:RegulatoryDocument ;
+    rdfs:range xsd:string ;
+    rdfs:label "Reference Number" ;
+    rdfs:comment "The internal reference number. E.g. CO.DGBA.GBD.No.S2/31-12-010/2024-2025." .
+
+rbi:dateIssued
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:RegulatoryDocument ;
+    rdfs:range xsd:date ;
+    rdfs:label "Date Issued" .
+
+rbi:validFrom
+    a owl:DatatypeProperty ;
+    rdfs:domain owl:Thing ;
+    rdfs:range xsd:date ;
+    rdfs:label "Valid From" ;
+    rdfs:comment "The date from which a rule, rate, or circular becomes effective." .
+
+rbi:validUntil
+    a owl:DatatypeProperty ;
+    rdfs:domain owl:Thing ;
+    rdfs:range xsd:date ;
+    rdfs:label "Valid Until" ;
+    rdfs:comment "The date until which a rule, rate, or circular remains effective." .
+
+rbi:subject
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:RegulatoryDocument ;
+    rdfs:range xsd:string ;
+    rdfs:label "Subject" .
+
+rbi:consolidatedUntil
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:MasterCircular ;
+    rdfs:range xsd:date ;
+    rdfs:label "Consolidated Until" ;
+    rdfs:comment "The date until which all circulars have been consolidated into this Master Circular. E.g. March 31, 2024." .
+
+
+# ============================================================
+# DATATYPE PROPERTIES — Institution
+# ============================================================
+
+rbi:institutionName
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Institution ;
+    rdfs:range xsd:string ;
+    rdfs:label "Institution Name" .
+
+rbi:gstn
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range xsd:string ;
+    rdfs:label "GSTN" ;
+    rdfs:comment "GST registration number of the agency bank." .
+
+rbi:pan
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range xsd:string ;
+    rdfs:label "PAN" ;
+    rdfs:comment "Permanent Account Number of the agency bank." .
+
+rbi:stateCode
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range xsd:string ;
+    rdfs:label "State Code" .
+
+rbi:officeType
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:RBIOffice ;
+    rdfs:range xsd:string ;
+    rdfs:label "Office Type" ;
+    rdfs:comment "E.g. Regional Office, Central Accounts Section (CAS), Mumbai Regional Office." .
+
+rbi:jurisdiction
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:RBIOffice ;
+    rdfs:range xsd:string ;
+    rdfs:label "Jurisdiction" ;
+    rdfs:comment "The geographic or functional scope of the RBI office." .
+
+rbi:governmentType
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Government ;
+    rdfs:range xsd:string ;
+    rdfs:label "Government Type" ;
+    rdfs:comment "Central or State." .
+
+rbi:auditorType
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Auditor ;
+    rdfs:range xsd:string ;
+    rdfs:label "Auditor Type" ;
+    rdfs:comment "Chartered Accountant / Cost Accountant / Concurrent Auditor / Statutory Auditor." .
+
+
+# ============================================================
+# DATATYPE PROPERTIES — Transaction
+# ============================================================
+
+rbi:transactionMode
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range xsd:string ;
+    rdfs:label "Transaction Mode" ;
+    rdfs:comment "Physical or e-mode." .
+
+rbi:transactionAmount
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "Transaction Amount" .
+
+rbi:transactionDate
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range xsd:date ;
+    rdfs:label "Transaction Date" .
+
+rbi:isEligibleForCommission
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "Is Eligible For Commission" .
+
+rbi:ineligibilityReason
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range xsd:string ;
+    rdfs:label "Ineligibility Reason" ;
+    rdfs:comment "The reason why a transaction is not eligible for agency commission." .
+
+rbi:challanId
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Challan ;
+    rdfs:range xsd:string ;
+    rdfs:label "Challan ID" .
+
+rbi:cpin
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Challan ;
+    rdfs:range xsd:string ;
+    rdfs:label "CPIN" ;
+    rdfs:comment "Common Portal Identification Number under GST." .
+
+rbi:cin
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:Challan ;
+    rdfs:range xsd:string ;
+    rdfs:label "CIN" ;
+    rdfs:comment "Challan Identification Number generated after successful processing of CPIN." .
+
+
+# ============================================================
+# DATATYPE PROPERTIES — Commission
+# ============================================================
+
+rbi:rateValue
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionRate ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "Rate Value" ;
+    rdfs:comment "The numeric value of the commission rate. E.g. 40, 9, 75, 6.5." .
+
+rbi:rateUnit
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionRate ;
+    rdfs:range xsd:string ;
+    rdfs:label "Rate Unit" ;
+    rdfs:comment "The unit for the rate. E.g. per transaction, per ₹100 turnover." .
+
+rbi:rateCurrency
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionRate ;
+    rdfs:range xsd:string ;
+    rdfs:label "Rate Currency" ;
+    rdfs:comment "INR (₹) or paise." .
+
+rbi:claimQuarter
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range xsd:string ;
+    rdfs:label "Claim Quarter" ;
+    rdfs:comment "The quarter for which the agency commission is being claimed." .
+
+rbi:claimAmount
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "Claim Amount" .
+
+rbi:submissionDeadlineDays
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range xsd:integer ;
+    rdfs:label "Submission Deadline (Days)" ;
+    rdfs:comment "Claims must be submitted within 60 calendar days from end of the quarter." .
+
+rbi:gstRate
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:TaxComponent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "GST Rate" ;
+    rdfs:comment "GST applicable on agency commission — 18% (9% CGST + 9% SGST or 18% IGST)." .
+
+rbi:splitRatio
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:CommissionSplit ;
+    rdfs:range xsd:string ;
+    rdfs:label "Split Ratio" ;
+    rdfs:comment "The ratio in which commission is shared between two banks. E.g. 75:25." .
+
+rbi:penalRateFormula
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:PenalInterest ;
+    rdfs:range xsd:string ;
+    rdfs:label "Penal Rate Formula" ;
+    rdfs:comment "Bank Rate + 2% per annum." .
+
+rbi:maxPensionTransactionsPerYear
+    a owl:DatatypeProperty ;
+    rdfs:domain rbi:PensionAccount ;
+    rdfs:range xsd:integer ;
+    rdfs:label "Max Pension Transactions Per Year" ;
+    rdfs:comment "Maximum 14 transactions per pensioner per year eligible for agency commission." .
+
+
+# ============================================================
+# OBJECT PROPERTIES (RELATIONSHIPS / EDGES)
+# ============================================================
+
+# --- Regulatory Relationships ---
+
+rbi:consolidates
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:MasterCircular ;
+    rdfs:range rbi:Circular ;
+    rdfs:label "consolidates" ;
+    rdfs:comment "The Master Circular consolidates instructions from individual circulars." .
+
+rbi:supersedes
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:MasterCircular ;
+    rdfs:range rbi:MasterCircular ;
+    rdfs:label "supersedes" ;
+    rdfs:comment "This Master Circular supersedes the previous year's Master Circular." .
+
+rbi:issuedBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:RegulatoryDocument ;
+    rdfs:range rbi:RegulatoryAuthority ;
+    rdfs:label "issuedBy" .
+
+rbi:governedBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:MasterCircular ;
+    rdfs:range rbi:Section ;
+    rdfs:label "governedBy" ;
+    rdfs:comment "The legal basis for this circular. E.g. Section 45 of RBI Act, 1934." .
+
+rbi:hasAnnex
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:MasterCircular ;
+    rdfs:range rbi:Annex ;
+    rdfs:label "hasAnnex" .
+
+rbi:referencesScheme
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:RegulatoryDocument ;
+    rdfs:range rbi:Scheme ;
+    rdfs:label "referencesScheme" .
+
+# --- Institutional Relationships ---
+
+rbi:appointedBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range rbi:RegulatoryAuthority ;
+    rdfs:label "appointedBy" ;
+    rdfs:comment "Agency bank appointed by RBI under Section 45 of RBI Act, 1934." .
+
+rbi:settlesWith
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range rbi:RBIOffice ;
+    rdfs:label "settlesWith" ;
+    rdfs:comment "The RBI office with which the agency bank settles its transactions and commission claims." .
+
+rbi:submitsClaimTo
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range rbi:RBIOffice ;
+    rdfs:label "submitsClaimTo" ;
+    rdfs:comment "The RBI office to which the agency bank submits its commission claim. Routing depends on transaction type." .
+
+rbi:certifiedBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range rbi:Auditor ;
+    rdfs:label "certifiedBy" ;
+    rdfs:comment "The auditor who certifies the accuracy of the commission claim." .
+
+rbi:conductsBusinessFor
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:AgencyBank ;
+    rdfs:range rbi:Government ;
+    rdfs:label "conductsBusinessFor" .
+
+# --- Transaction Relationships ---
+
+rbi:handledBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:AgencyBank ;
+    rdfs:label "handledBy" .
+
+rbi:groupedUnder
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:Challan ;
+    rdfs:label "groupedUnder" ;
+    rdfs:comment "A transaction is grouped under a single challan. One challan = one transaction for commission purposes." .
+
+rbi:ofType
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:TransactionType ;
+    rdfs:label "ofType" .
+
+rbi:underScheme
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:Scheme ;
+    rdfs:label "underScheme" .
+
+rbi:triggeredBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Challan ;
+    rdfs:range rbi:Challan ;
+    rdfs:label "triggeredBy" ;
+    rdfs:comment "CIN is triggered by successful processing of CPIN." .
+
+rbi:reportedTo
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:RBIOffice ;
+    rdfs:label "reportedTo" .
+
+# --- Commission Relationships ---
+
+rbi:hasCommissionRate
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:TransactionType ;
+    rdfs:range rbi:CommissionRate ;
+    rdfs:label "hasCommissionRate" .
+
+rbi:claimsCommission
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range rbi:AgencyCommission ;
+    rdfs:label "claimsCommission" .
+
+rbi:submittedBy
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range rbi:AgencyBank ;
+    rdfs:label "submittedBy" .
+
+rbi:settledAt
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range rbi:RBIOffice ;
+    rdfs:label "settledAt" .
+
+rbi:governedByRule
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:EligibilityRule ;
+    rdfs:label "governedByRule" .
+
+rbi:attractsPenalty
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:CommissionClaim ;
+    rdfs:range rbi:PenalInterest ;
+    rdfs:label "attractsPenalty" ;
+    rdfs:comment "A wrong claim attracts penal interest at Bank Rate + 2%." .
+
+rbi:hasCommissionSplit
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:Transaction ;
+    rdfs:range rbi:CommissionSplit ;
+    rdfs:label "hasCommissionSplit" ;
+    rdfs:comment "When work is shared between two banks, the commission is split 75:25." .
+
+rbi:hasTaxComponent
+    a owl:ObjectProperty ;
+    rdfs:domain rbi:AgencyCommission ;
+    rdfs:range rbi:TaxComponent ;
+    rdfs:label "hasTaxComponent" .
+
+
+# ============================================================
+# NAMED INDIVIDUALS — KEY INSTANCES FROM THE DOCUMENT
+# ============================================================
+
+# --- The Master Circular ---
+rbi:MasterCircular_2024_25
+    a rbi:MasterCircular ;
+    rbi:circularId "RBI/2024-25/07" ;
+    rbi:circularRefNo "CO.DGBA.GBD.No.S2/31-12-010/2024-2025" ;
+    rbi:dateIssued "2024-04-01"^^xsd:date ;
+    rbi:consolidatedUntil "2024-03-31"^^xsd:date ;
+    rbi:subject "Master Circular on Conduct of Government Business by Agency Banks - Payment of Agency Commission" ;
+    rbi:supersedes rbi:MasterCircular_2023_24 ;
+    rbi:issuedBy rbi:RBI_DGBA .
+
+rbi:MasterCircular_2023_24
+    a rbi:MasterCircular ;
+    rbi:circularId "RBI/2023-24/07" ;
+    rbi:circularRefNo "CO.DGBA.GBD.No.S1/31-12-010/2023-2024" ;
+    rbi:dateIssued "2023-04-01"^^xsd:date .
+
+# --- Regulatory Authority ---
+rbi:RBI_DGBA
+    a rbi:RegulatoryAuthority ;
+    rbi:institutionName "Reserve Bank of India - Department of Government and Bank Accounts" .
+
+# --- RBI Offices ---
+rbi:CAS_Nagpur
+    a rbi:RBIOffice ;
+    rbi:institutionName "Central Accounts Section, Nagpur" ;
+    rbi:officeType "CAS" ;
+    rbi:jurisdiction "Central Government transactions" .
+
+rbi:Mumbai_RO
+    a rbi:RBIOffice ;
+    rbi:institutionName "Mumbai Regional Office" ;
+    rbi:officeType "Regional Office" ;
+    rbi:jurisdiction "GST, TIN 2.0, ICEGATE transactions" .
+
+# --- Legal Basis ---
+rbi:RBI_Act_1934
+    a rbi:Act ;
+    rdfs:label "RBI Act, 1934" .
+
+rbi:Section_45_RBI_Act
+    a rbi:Section ;
+    rdfs:label "Section 45 of RBI Act, 1934" ;
+    rdfs:comment "Provides legal basis for appointment of agency banks." .
+
+# --- Transaction Types ---
+rbi:ReceiptPhysical
+    a rbi:TransactionType ;
+    rdfs:label "Receipt - Physical Mode" ;
+    rbi:hasCommissionRate rbi:Rate_Receipt_Physical .
+
+rbi:ReceiptEMode
+    a rbi:TransactionType ;
+    rdfs:label "Receipt - e-Mode" ;
+    rbi:hasCommissionRate rbi:Rate_Receipt_EMode .
+
+rbi:PensionPayment
+    a rbi:TransactionType ;
+    rdfs:label "Pension Payment" ;
+    rbi:hasCommissionRate rbi:Rate_Pension .
+
+rbi:PaymentOtherThanPension
+    a rbi:TransactionType ;
+    rdfs:label "Payment Other Than Pension" ;
+    rbi:hasCommissionRate rbi:Rate_OtherPayment .
+
+# --- Commission Rates (effective July 1, 2019) ---
+rbi:Rate_Receipt_Physical
+    a rbi:CommissionRate ;
+    rdfs:label "Receipt Physical Rate" ;
+    rbi:rateValue "40"^^xsd:decimal ;
+    rbi:rateUnit "per transaction" ;
+    rbi:rateCurrency "INR" ;
+    rbi:validFrom "2019-07-01"^^xsd:date .
+
+rbi:Rate_Receipt_EMode
+    a rbi:CommissionRate ;
+    rdfs:label "Receipt e-Mode Rate" ;
+    rbi:rateValue "9"^^xsd:decimal ;
+    rbi:rateUnit "per transaction" ;
+    rbi:rateCurrency "INR" ;
+    rbi:validFrom "2019-07-01"^^xsd:date .
+
+rbi:Rate_Pension
+    a rbi:CommissionRate ;
+    rdfs:label "Pension Payment Rate" ;
+    rbi:rateValue "75"^^xsd:decimal ;
+    rbi:rateUnit "per transaction" ;
+    rbi:rateCurrency "INR" ;
+    rbi:validFrom "2019-07-01"^^xsd:date .
+
+rbi:Rate_OtherPayment
+    a rbi:CommissionRate ;
+    rdfs:label "Payment Other Than Pension Rate" ;
+    rbi:rateValue "6.5"^^xsd:decimal ;
+    rbi:rateUnit "per ₹100 turnover" ;
+    rbi:rateCurrency "paise" ;
+    rbi:validFrom "2019-07-01"^^xsd:date .
+
+# --- Penal Interest ---
+rbi:PenalInterest_WrongClaim
+    a rbi:PenalInterest ;
+    rdfs:label "Penal Interest on Wrong Agency Commission Claims" ;
+    rbi:penalRateFormula "Bank Rate + 2% per annum" .
+
+# --- GST Tax Component ---
+rbi:GST_AgencyCommission
+    a rbi:TaxComponent ;
+    rdfs:label "GST on Agency Commission" ;
+    rbi:gstRate "18"^^xsd:decimal ;
+    rdfs:comment "18% GST (9% CGST + 9% SGST or 18% IGST) applicable on agency commission. HSN/SAC Code: 997119." .
+
+# --- Schemes ---
+rbi:Scheme_GST
+    a rbi:Scheme ;
+    rdfs:label "Goods and Services Tax (GST)" ;
+    rdfs:comment "Eligible for agency commission. Claims settled at Mumbai RO." .
+
+rbi:Scheme_SSS
+    a rbi:Scheme ;
+    rdfs:label "Small Savings Scheme (SSS)" ;
+    rdfs:comment "Commission borne by Government of India, settled at CAS Nagpur." .
+
+rbi:Scheme_SDS
+    a rbi:Scheme ;
+    rdfs:label "Special Deposit Scheme (SDS)" ;
+    rdfs:comment "Commission claims settled at CAS, Nagpur." .
+
+rbi:Scheme_GMS
+    a rbi:Scheme ;
+    rdfs:label "Gold Monetisation Scheme, 2015" ;
+    rdfs:comment "Transactions NOT eligible for agency commission." .
+
+rbi:Scheme_TIN2
+    a rbi:Scheme ;
+    rdfs:label "Direct Tax Collection under TIN 2.0" ;
+    rdfs:comment "Eligible for agency commission. Claims settled at Mumbai RO." .
+
+rbi:Scheme_ICEGATE
+    a rbi:Scheme ;
+    rdfs:label "Indirect Tax Collection via ICEGATE Payment Gateway" ;
+    rdfs:comment "Eligible for agency commission. Claims settled at Mumbai RO." .
+
+# --- Commission Split ---
+rbi:Split_75_25
+    a rbi:CommissionSplit ;
+    rdfs:label "75:25 Commission Split" ;
+    rbi:splitRatio "75:25" ;
+    rdfs:comment "When work is shared between dealing bank (75%) and accounting bank (25%)." .
+
+# ============================================================
+# END OF ONTOLOGY
+# ============================================================

@@ -1,0 +1,55 @@
+# ─── Environment & Secrets ─────────────────────────────────────────────────────
+.env
+*.env.local
+
+# ─── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.cover
+
+# ─── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/.vite/
+backend/.vite/
+*.local
+
+# ─── IDE & Editor ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─── Docker volumes (if mounted locally) ───────────────────────────────────────
+neo4j_data/
+neo4j_logs/
+
+# ─── Uploaded TTL files (temp during ingest) ───────────────────────────────────
+/tmp/
+uploads/
+
+# ─── Claude Code ───────────────────────────────────────────────────────────────
+.claude/
+
+# ─── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/
