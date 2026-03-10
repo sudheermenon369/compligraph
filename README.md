@@ -1,6 +1,6 @@
-# RBI Master Circular — Graph RAG
+# CompliGraph — Compliance Knowledge Graph RAG
 
-A Graph Retrieval-Augmented Generation (Graph RAG) system for querying RBI regulatory documents. Upload any RDF/OWL ontology (`.ttl` file), ask natural-language questions, and get cited answers backed by a live knowledge graph visualization.
+A Graph Retrieval-Augmented Generation (Graph RAG) system for querying compliance and regulatory documents. Upload any RDF/OWL ontology (`.ttl` file), ask natural-language questions, and get cited answers backed by a live knowledge graph visualization.
 
 **Built with:** FastAPI · Neo4j · Voyage AI · Anthropic Claude · React · Vite
 
@@ -28,22 +28,26 @@ A Graph Retrieval-Augmented Generation (Graph RAG) system for querying RBI regul
 
 ## What It Does
 
-You upload an RDF/Turtle (`.ttl`) ontology file. The system:
+CompliGraph turns any compliance or regulatory document modelled as an RDF/OWL ontology into an interactive, queryable knowledge graph. You upload a Turtle (`.ttl`) file. The system:
 
 1. **Parses** the OWL/RDF graph into nodes and relationships
 2. **Embeds** each node's text using Voyage AI (semantic vector search)
 3. **Stores** everything in Neo4j (graph database + vector index)
-4. **Answers questions** by retrieving the most relevant nodes via vector similarity, expanding their graph neighbourhood (1–2 hops), building context, then asking Claude to synthesize an answer
+4. **Answers questions** by retrieving the most relevant nodes via vector similarity, expanding their graph neighbourhood (1–2 hops), building context, then asking Claude to synthesize a grounded answer
 
 Every answer comes with **numbered citations** showing which ontology nodes were retrieved, their relevance score, and the exact text chunk used — plus a live force-directed graph visualization that highlights the relevant subgraph.
 
-### Example queries (included RBI ontology)
+### Example use cases
 
-| Question | Expected Answer |
+| Domain | Sample questions |
 |---|---|
-| What is the commission rate for physical receipt transactions? | ₹40 per transaction |
-| Which RBI office handles GST scheme transactions? | Mumbai RO |
-| What is the penalty for wrong commission claims? | Bank Rate + 2% p.a. |
+| **Banking regulation** | What is the commission rate for physical receipt transactions? |
+| **AML / KYC** | What triggers CDD for walk-in customers? |
+| **Data privacy** | When is re-verification of identity required? |
+| **Tax compliance** | Which GST code applies to agency commission services? |
+| **Any regulatory domain** | Bring your own `.ttl` ontology and query it immediately |
+
+The included sample ontology covers RBI agency commission rules and KYC/CIP guidelines, but the system is fully domain-agnostic — any well-structured OWL ontology works.
 
 ---
 
@@ -151,7 +155,7 @@ You need two API keys. Both have free tiers sufficient to get started.
 2. Sign up / log in
 3. Go to **API Keys** → **Create new key**
 4. Copy the key (starts with `pa-`)
-   > Voyage AI has a generous free tier (50M tokens/month on the free plan) — no billing needed to start.
+   > Voyage AI has a generous free tier (50M tokens/month) — no billing needed to start.
 
 ---
 
@@ -160,8 +164,8 @@ You need two API keys. Both have free tiers sufficient to get started.
 ### Step 1: Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/mastercircular_rag.git
-cd mastercircular_rag
+git clone https://github.com/sudheermenon369/compligraph.git
+cd compligraph
 ```
 
 ### Step 2: Create your environment file
@@ -275,7 +279,7 @@ The status bar at the top should show **Neo4j connected**.
 
 ## Ingesting Your Data
 
-Before you can ask questions, you need to load your TTL ontology into Neo4j. This can be done via the CLI or the web UI.
+Before you can ask questions, you need to load your compliance ontology (`.ttl` file) into Neo4j. This can be done via the UI or the CLI.
 
 ### Option A: Via the Web UI (recommended for first-time)
 
@@ -289,7 +293,7 @@ Before you can ask questions, you need to load your TTL ontology into Neo4j. Thi
    - **Indexing** — Vector index built
 5. When complete, the graph panel refreshes automatically
 
-> **Note:** Uploading a new file **replaces** all existing data. To add data from multiple TTL files, see [Multi-TTL Ingestion](#multi-ttl-ingestion) below.
+> **Note:** Uploading a new file **replaces** all existing data. To combine multiple TTL files, see [Multi-TTL Ingestion](#multi-ttl-ingestion) below.
 
 ### Option B: Via the CLI (faster for development)
 
@@ -322,19 +326,20 @@ Ingestion complete.
 
 ### Multi-TTL Ingestion
 
-If your knowledge spans multiple TTL files (e.g., one ontology for agency commission rules and another for KYC/CIP guidelines), you can ingest them together so queries can draw from all of them:
+If your compliance domain spans multiple ontologies (e.g., one TTL for commission rules and another for KYC/AML guidelines), ingest them together so queries can draw from all of them:
 
 **Via CLI:**
 ```bash
 python -m ingestion.run_ingestion \
-  --ttl rbi_circular_ontology.ttl \
-  --ttl kyc_guidelines.ttl
+  --ttl commission_rules.ttl \
+  --ttl kyc_guidelines.ttl \
+  --ttl aml_policies.ttl
 ```
 
 **Via UI:** Upload files one at a time (each upload replaces all data).
 For multi-TTL, use the CLI approach above.
 
-> The parser auto-detects namespace prefixes from each TTL, so files with different namespaces work correctly.
+> The parser auto-detects namespace prefixes from each TTL, so files with different ontology namespaces work correctly without any configuration.
 
 ---
 
@@ -372,12 +377,12 @@ For multi-TTL, use the CLI approach above.
 ## Project Structure
 
 ```
-mastercircular_rag/
+compligraph/
 ├── .env.example               # Environment variable template
 ├── .gitignore
 ├── docker-compose.yml         # Neo4j Docker service
 ├── requirements.txt           # Python dependencies
-├── rbi_circular_ontology.ttl  # Sample RBI ontology (742 lines)
+├── rbi_circular_ontology.ttl  # Sample compliance ontology (742 lines)
 │
 ├── backend/
 │   ├── main.py                # FastAPI app entry point
@@ -539,9 +544,9 @@ The frontend proxies `/api/*` and `/health` to `http://localhost:8000` via `vite
 
 ---
 
-## Adapting to Your Own Ontology
+## Adapting to Your Own Compliance Domain
 
-This system works with any OWL/RDF ontology in Turtle (`.ttl`) format.
+CompliGraph works with any OWL/RDF ontology in Turtle (`.ttl`) format. No code changes are needed to switch domains.
 
 **What makes a node queryable:**
 - Has a meaningful `rdfs:label` (used as the node's display name)
@@ -553,7 +558,8 @@ This system works with any OWL/RDF ontology in Turtle (`.ttl`) format.
 - Name your instances clearly (`rdfs:label "Physical Receipt Commission Rule"` is better than `rdfs:label "Rule1"`)
 - Group related concepts with explicit OWL relationships (not just `rdf:type`)
 
-The LLM system prompt in `backend/llm/claude_client.py` is currently tuned for RBI agency commission terminology. For a different domain, update the `SYSTEM_PROMPT` in that file to reflect your subject matter.
+**Tuning the LLM for your domain:**
+The system prompt in `backend/llm/claude_client.py` provides Claude with domain context. For best accuracy on a new domain, update `SYSTEM_PROMPT` in that file with relevant terminology, acronyms, and domain-specific guidance.
 
 ---
 
