@@ -9,6 +9,7 @@ from graphrag.vector_search import VectorSearcher
 from graphrag.graph_expander import GraphExpander
 from graphrag.context_builder import ContextBuilder
 from ingestion.embedder import NodeEmbedder
+from ingestion.neo4j_loader import Neo4jLoader
 from llm.claude_client import ClaudeClient
 from models import SubGraph, GraphNode, GraphEdge, SourceRef
 
@@ -27,6 +28,7 @@ class GraphRAGPipeline:
         self.expander = GraphExpander(driver, max_nodes=max_nodes)
         self.builder = ContextBuilder()
         self.claude = claude
+        self.loader = Neo4jLoader(driver)
         self.top_k = top_k
         self.graph_hops = graph_hops
 
@@ -63,8 +65,10 @@ class GraphRAGPipeline:
         # Stage 3: Context building
         context = self.builder.build(subgraph_raw, question)
 
-        # Stage 4: LLM generation
-        llm_result = self.claude.generate(question, context, history or [])
+        # Stage 4: LLM generation (use stored domain system prompt)
+        system_prompt = self._fetch_system_prompt()
+        llm_result = self.claude.generate(question, context, history or [],
+                                          system_prompt=system_prompt or None)
 
         # Stage 5: Build response
         subgraph = self._raw_to_subgraph(subgraph_raw)
@@ -79,6 +83,14 @@ class GraphRAGPipeline:
             "subgraph": subgraph,
             "tokens_used": llm_result["usage"],
         }
+
+    def _fetch_system_prompt(self) -> str:
+        """Load the Claude-generated system prompt stored at ingestion time."""
+        try:
+            return self.loader.fetch_system_prompt()
+        except Exception as e:
+            logger.warning("Could not fetch system prompt from Neo4j: %s", e)
+            return ""
 
     def _raw_to_subgraph(self, raw: Dict[str, Any]) -> SubGraph:
         """Convert internal subgraph dict to Pydantic SubGraph model."""

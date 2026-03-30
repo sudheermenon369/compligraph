@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 from typing import Any, Dict, List, Set, Tuple
 
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, URIRef
-from rdflib.namespace import OWL, XSD
+from rdflib.namespace import DCTERMS, OWL, XSD
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +92,7 @@ class TTLParser:
     so this parser works with any ontology regardless of base URI.
     """
 
-    def parse(self, ttl_path: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    def parse(self, ttl_path: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, str]]:
         g = Graph()
         g.parse(ttl_path, format="turtle")
         logger.info("Parsed TTL graph: %d triples", len(g))
@@ -100,6 +100,9 @@ class TTLParser:
         # Auto-detect domain namespaces from the TTL's prefix bindings
         domain_ns = self._detect_domain_namespaces(g)
         logger.info("Detected domain namespaces: %s", domain_ns)
+
+        # Extract ontology-level metadata (title, description, etc.)
+        metadata = self._extract_ontology_metadata(g)
 
         subclass_map = self._build_subclass_closure(g, domain_ns)
         nodes = []
@@ -142,7 +145,7 @@ class TTLParser:
                 })
 
         logger.info("Built %d nodes, %d relationships", len(nodes), len(relationships))
-        return nodes, relationships
+        return nodes, relationships, metadata
 
     def _detect_domain_namespaces(self, g: Graph) -> Set[str]:
         """
@@ -155,6 +158,32 @@ class TTLParser:
             if not any(str(ns).startswith(s) for s in _STANDARD_NS)
             and str(ns).strip()
         }
+
+    def _extract_ontology_metadata(self, g: Graph) -> Dict[str, str]:
+        """
+        Extract metadata from the owl:Ontology node (title, description, version).
+        Returns {} if no owl:Ontology triple is present.
+        """
+        ontology_node = next(g.subjects(RDF.type, OWL.Ontology), None)
+        if ontology_node is None:
+            logger.warning("No owl:Ontology node found in TTL — metadata will be empty")
+            return {}
+
+        def _first(*predicates) -> str:
+            for pred in predicates:
+                val = next(g.objects(ontology_node, pred), None)
+                if val and str(val).strip():
+                    return str(val).strip()
+            return ""
+
+        metadata = {
+            "title": _first(DCTERMS.title, RDFS.label),
+            "description": _first(DCTERMS.description, RDFS.comment),
+            "version": _first(OWL.versionInfo, DCTERMS.date),
+            "creator": _first(DCTERMS.creator),
+        }
+        logger.info("Ontology metadata extracted: title=%r", metadata.get("title"))
+        return {k: v for k, v in metadata.items() if v}
 
     def _find_individuals(self, g: Graph, domain_ns: Set[str]) -> List[URIRef]:
         """Return all URIRef subjects that are named individuals (not schema defs)."""
