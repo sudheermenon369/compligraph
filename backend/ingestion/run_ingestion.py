@@ -23,6 +23,7 @@ from config import settings
 from ingestion.ttl_parser import TTLParser
 from ingestion.embedder import NodeEmbedder
 from ingestion.neo4j_loader import Neo4jLoader
+from llm.claude_client import ClaudeClient
 
 logging.basicConfig(
     level=logging.INFO,
@@ -47,7 +48,7 @@ def run(ttl_path: str, append: bool = False) -> dict:
     # 1. Parse TTL
     logger.info("Step 1/4 — Parsing TTL: %s", ttl_path)
     parser = TTLParser()
-    nodes, relationships = parser.parse(ttl_path)
+    nodes, relationships, metadata = parser.parse(ttl_path)
     logger.info("  → %d nodes, %d relationships parsed", len(nodes), len(relationships))
 
     # 2. Generate embeddings
@@ -77,6 +78,13 @@ def run(ttl_path: str, append: bool = False) -> dict:
     # 4. Create indexes
     logger.info("Step 4/4 — Creating indexes...")
     loader.create_indexes()
+
+    # 5. Generate and store domain-specific system prompt
+    logger.info("Step 5/5 — Generating system prompt from ontology metadata...")
+    claude = ClaudeClient(settings.ANTHROPIC_API_KEY)
+    system_prompt = claude.generate_system_prompt(metadata)
+    loader.store_ontology_metadata(metadata, system_prompt)
+    logger.info("  → System prompt stored")
 
     driver.close()
 

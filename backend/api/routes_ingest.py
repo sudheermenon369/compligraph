@@ -56,7 +56,7 @@ def _run_ingestion_job(job_id: str, ttl_paths: List[str], app_state) -> None:
             progress_base = int(i / n_files * 90)
             _update_job(job_id, "parsing", progress_base + 5,
                         f"Parsing TTL {file_label}...")
-            nodes, relationships = parser.parse(ttl_path)
+            nodes, relationships, metadata = parser.parse(ttl_path)
             logger.info("[job %s] %s — parsed %d nodes, %d rels",
                         job_id, file_label, len(nodes), len(relationships))
 
@@ -84,6 +84,14 @@ def _run_ingestion_job(job_id: str, ttl_paths: List[str], app_state) -> None:
         # Step 4: Rebuild indexes once after all files are loaded
         _update_job(job_id, "indexing", 90, "Rebuilding vector and text indexes...")
         loader.create_indexes()
+
+        # Step 5: Generate and store domain-specific system prompt
+        _update_job(job_id, "indexing", 95, "Generating domain system prompt...")
+        from llm.claude_client import ClaudeClient
+        from config import settings
+        claude = ClaudeClient(settings.ANTHROPIC_API_KEY)
+        system_prompt = claude.generate_system_prompt(metadata)
+        loader.store_ontology_metadata(metadata, system_prompt)
 
         result = {
             "nodes_loaded": total_nodes,

@@ -190,6 +190,40 @@ class Neo4jLoader:
                 total += record["cnt"] if record else 0
         return total
 
+    def store_ontology_metadata(self, metadata: dict, system_prompt: str) -> None:
+        """
+        Upsert an OntologyMetadata node storing the ontology title, description,
+        and the Claude-generated system prompt for use at query time.
+        """
+        with self.driver.session() as session:
+            session.run(
+                "MERGE (m:OntologyMetadata {id: 'singleton'}) "
+                "SET m.title = $title, "
+                "    m.description = $description, "
+                "    m.version = $version, "
+                "    m.creator = $creator, "
+                "    m.system_prompt = $system_prompt",
+                title=metadata.get("title", ""),
+                description=metadata.get("description", ""),
+                version=metadata.get("version", ""),
+                creator=metadata.get("creator", ""),
+                system_prompt=system_prompt,
+            )
+        logger.info("OntologyMetadata stored (title=%r)", metadata.get("title"))
+
+    def fetch_system_prompt(self) -> str:
+        """
+        Retrieve the stored system prompt from the OntologyMetadata node.
+        Returns empty string if not found (caller should fall back to default).
+        """
+        with self.driver.session() as session:
+            result = session.run(
+                "MATCH (m:OntologyMetadata {id: 'singleton'}) "
+                "RETURN m.system_prompt AS system_prompt LIMIT 1"
+            )
+            record = result.single()
+            return record["system_prompt"] if record else ""
+
     def get_node_count(self) -> int:
         with self.driver.session() as session:
             result = session.run("MATCH (n) RETURN count(n) AS cnt")
